@@ -1,0 +1,10 @@
+
+.env
+
+*.exe
+app.exe
+bin/
+
+
+*.log
+tmp/
