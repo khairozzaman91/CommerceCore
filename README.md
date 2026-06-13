@@ -18,11 +18,5 @@ A scalable and high-performance RESTful API developed entirely using **Go (Golan
   * `godotenv` (Configuration Management)
   * `lib/pq` (Postgres driver)
 
-## 🏗 Why this structure is effective?
-
-
-
-This modular approach ensures that your project is **"production-ready"**. By separating your concerns (Layers), you can easily maintain, test, or swap out components without breaking the rest of your application.
-
 ## 📦 Getting Started
 
