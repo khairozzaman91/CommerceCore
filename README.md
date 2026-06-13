@@ -1,6 +1,6 @@
-Project Title: E-commerce (Go-based E-commerce API)
-Description:
-This project is a scalable and high-performance RESTful API developed entirely using Go (Golang). It follows a clean Layered Architecture (Repository Pattern), ensuring a clear separation between database operations, business logic, and API handling, which makes the codebase easy to maintain and scale.
+# E-commerce (Go-based E-commerce API)
+
+## This project is a scalable and high-performance RESTful API developed entirely using Go (Golang). It follows a clean Layered Architecture (Repository Pattern), ensuring a clear separation between database operations, business logic, and API handling, which makes the codebase easy to maintain and scale.
 
 Key Features:
 
