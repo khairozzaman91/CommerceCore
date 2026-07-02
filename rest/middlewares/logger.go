@@ -6,20 +6,15 @@ import (
 	"time"
 )
 
-func Logger(next http.Handler) http.Handler{
+func Logger(next http.Handler) http.Handler {
 
-
-	handel := func (w http.ResponseWriter, r *http.Request)  {
+	handel := func(w http.ResponseWriter, r *http.Request) {
 
 		start_time := time.Now()
+		next.ServeHTTP(w, r)
+		fmt.Println(r.URL.Path, r.Method, time.Since(start_time))
 
-		fmt.Println("first ami print hobo")
-        next.ServeHTTP(w, r)
-
-		fmt.Println("then ami last print hobo")
-        fmt.Println(r.URL.Path, r.Method, time.Since(start_time))
-		
 	}
 
-	return  http.HandlerFunc(handel)
+	return http.HandlerFunc(handel)
 }

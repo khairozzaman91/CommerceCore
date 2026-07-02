@@ -1,26 +1,31 @@
 package middlewares
 
-import "net/http"
+import (
+	"Ecommerce/config"
+	"net/http"
+)
 
 type Middleware func(http.Handler) http.Handler
 
 type Manager struct {
-	globalmiddlewares []Middleware
+	Cnf         *config.Config
+	middlewares []Middleware
 }
 
-func NewManager() *Manager {
+func NewManager(cnf *config.Config) *Manager {
 	return &Manager{
-		globalmiddlewares: []Middleware{},
+		Cnf:         cnf,
+		middlewares: []Middleware{},
 	}
 }
 
 func (m *Manager) Use(mws ...Middleware) {
-	m.globalmiddlewares = append(m.globalmiddlewares, mws...)
+	m.middlewares = append(m.middlewares, mws...)
 }
 
 func (m *Manager) CreateChain(next http.Handler) http.Handler {
-	for i := len(m.globalmiddlewares) - 1; i >= 0; i-- {
-		next = m.globalmiddlewares[i](next)
+	for i := len(m.middlewares) - 1; i >= 0; i-- {
+		next = m.middlewares[i](next)
 	}
 	return next
 }

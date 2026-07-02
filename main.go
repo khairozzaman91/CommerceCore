@@ -1,12 +1,7 @@
 package main
 
-import (
-	"Ecommerce/cmd"
-	
-)
+import "Ecommerce/cmd"
 
 func main() {
 	cmd.Server()
 }
-
-

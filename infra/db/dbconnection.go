@@ -8,7 +8,7 @@ import (
 	_ "github.com/lib/pq"
 )
 
-func GetConnectionString(cnf config.DBConfig) string {
+func getConnectionString(cnf config.DBConfig) string {
 	sslMode := "disable"
 	if cnf.EnableSSLMODE {
 		sslMode = "require"
@@ -25,10 +25,11 @@ func GetConnectionString(cnf config.DBConfig) string {
 }
 
 func NewConnection(cnf config.DBConfig) (*sqlx.DB, error) {
-	dbSource := GetConnectionString(cnf)
+	dbSource := getConnectionString(cnf)   
+
 	dbCon, err := sqlx.Connect("postgres", dbSource)
 	if err != nil {
-		fmt.Printf("[db.NewConnection] failed to connect: %v\n", err)
+		fmt.Printf("Connection failed to connect: %v\n", err)
 		return nil, err
 	}
 

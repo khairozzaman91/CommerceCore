@@ -103,7 +103,7 @@ func loadConfig() {
 
 	dbConfig := DBConfig{
 		Host:          dbHost,
-		Port:          dbPort,
+		Port:          int(dbPort),
 		Name:          dbName,
 		User:          dbUser,
 		Password:      dbPassword,
