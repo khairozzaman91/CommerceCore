@@ -51,8 +51,6 @@ func Authorization(cnf *config.Config) Middleware {
 			signature := h.Sum(nil)
 			newSignature := utils.Base64UrlEncode(signature)
 
-
-
 			if newSignature != signaturePart {
 				http.Error(w, "Unauthorized: Signature mismatch", http.StatusUnauthorized)
 				return

@@ -13,9 +13,8 @@ func RegisterProductRoutes(mux *http.ServeMux, productHandler product.ProductHan
 		middlewares.Authorization(manager.Cnf),
 	))
 
-	
 	mux.Handle("GET /products", http.HandlerFunc(productHandler.GetAllProducts))
-	mux.Handle("GET /products/",http.HandlerFunc(productHandler.GetProductByID))
+	mux.Handle("GET /products/", http.HandlerFunc(productHandler.GetProductByID))
 
 	mux.Handle("PUT /products/", manager.With(
 		http.HandlerFunc(productHandler.UpdateProduct),

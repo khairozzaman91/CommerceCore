@@ -25,7 +25,7 @@ func getConnectionString(cnf config.DBConfig) string {
 }
 
 func NewConnection(cnf config.DBConfig) (*sqlx.DB, error) {
-	dbSource := getConnectionString(cnf)   
+	dbSource := getConnectionString(cnf)
 
 	dbCon, err := sqlx.Connect("postgres", dbSource)
 	if err != nil {

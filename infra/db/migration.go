@@ -1,21 +1,21 @@
 package db
 
 import (
-    "fmt"
-    "github.com/jmoiron/sqlx"
-    migrate "github.com/rubenv/sql-migrate" 
+	"fmt"
+	"github.com/jmoiron/sqlx"
+	migrate "github.com/rubenv/sql-migrate"
 )
 
 func MigrateDB(db *sqlx.DB, dir string) error {
-    migrations := &migrate.FileMigrationSource{
-        Dir: dir,
-    }
+	migrations := &migrate.FileMigrationSource{
+		Dir: dir,
+	}
 
-    n, err := migrate.Exec(db.DB, "postgres", migrations, migrate.Up)
-    if err != nil {
-        return err
-    }
+	n, err := migrate.Exec(db.DB, "postgres", migrations, migrate.Up)
+	if err != nil {
+		return err
+	}
 
-    fmt.Printf("Successfully applied %d migrations\n", n)
-    return nil
+	fmt.Printf("Successfully applied %d migrations\n", n)
+	return nil
 }

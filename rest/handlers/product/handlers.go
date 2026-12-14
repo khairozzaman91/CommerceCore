@@ -14,11 +14,9 @@ type ProductHandler interface {
 	DeleteProduct(w http.ResponseWriter, r *http.Request)
 }
 
-
 type productHandler struct {
 	service service.ProductService
 }
-
 
 func NewProductHandler(service service.ProductService) ProductHandler {
 	return &productHandler{
