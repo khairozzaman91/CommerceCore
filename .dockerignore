@@ -1,0 +1,7 @@
+
+.env
+.git
+.gitignore
+app.exe
+*.log
+tmp/

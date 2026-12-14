@@ -22,7 +22,7 @@ func Authorization(cnf *config.Config) Middleware {
 				return
 			}
 
-			headerArr := strings.Split(header, " ")
+			headerArr := strings.Split(header, "")
 
 			if len(headerArr) != 2 || headerArr[0] != "Bearer" {
 				http.Error(w, "Unauthorized: Invalid token format", http.StatusUnauthorized)
@@ -43,7 +43,6 @@ func Authorization(cnf *config.Config) Middleware {
 
 			headerPayloadMessage := headerPart + "." + claimPart
 			byteheaderPayloadMessage := []byte(headerPayloadMessage)
-
 			secretKeyMsg := []byte(cnf.JwtSecertKey)
 
 			h := hmac.New(sha256.New, secretKeyMsg)
@@ -51,6 +50,8 @@ func Authorization(cnf *config.Config) Middleware {
 
 			signature := h.Sum(nil)
 			newSignature := utils.Base64UrlEncode(signature)
+
+
 
 			if newSignature != signaturePart {
 				http.Error(w, "Unauthorized: Signature mismatch", http.StatusUnauthorized)

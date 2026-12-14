@@ -32,9 +32,8 @@ func loadConfig() {
 	// Load .env file
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatalf("[Config.loadConfig] Error loading .env file: %v\n", err)
+		log.Println("[Config] .env file not found; using environment variables")
 	}
-
 	// 1. Load Application Service Configurations
 	version := os.Getenv("VERSION")
 	if version == "" {
@@ -118,7 +117,7 @@ func loadConfig() {
 		JwtSecertKey: jwtSecertKey,
 		DB:           &dbConfig,
 	}
-} 
+}
 
 func GetConfig() *Config {
 	if configration == nil {
