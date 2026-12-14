@@ -1,10 +1,14 @@
 # CommerceCore — E-commerce REST API
 
-A scalable, high-performance RESTful API built entirely in **Go (Golang)**. CommerceCore follows a clean, layered architecture (Repository Pattern) that cleanly separates database operations, business logic, and API handling — making the codebase easy to maintain, test, and extend.
+CommerceCore is a RESTful E-commerce API built with **Go (Golang)** and **PostgreSQL**. It follows a clean layered architecture using the Repository Pattern to separate HTTP handling, business logic, and database operations.
 
-The project was built to demonstrate production-ready backend engineering practices: every request flows through distinct **Handler**, **Service**, and **Repository** layers, so business rules never touch raw SQL and database logic never leaks into the API layer. This separation makes it straightforward to write unit tests for each layer in isolation, swap the database driver without touching business logic, or extend the API with new features without risking regressions elsewhere in the codebase.
+The project demonstrates practical backend engineering practices, including JWT authentication, password hashing, product management, pagination, middleware, automated testing, Docker containerization, and CI/CD with GitHub Actions.
 
-Beyond core CRUD functionality, CommerceCore also handles the concerns a real-world e-commerce backend needs from day one — authentication and authorization, input validation, protection against API abuse, and centralized error recovery — rather than treating them as afterthoughts bolted on later.
+The architecture follows a clear separation of responsibilities:
+
+**Handler → Service → Repository → PostgreSQL**
+
+This structure improves maintainability, makes individual layers easier to test, and provides a foundation for extending the application.
 
 ---
 
@@ -12,107 +16,284 @@ Beyond core CRUD functionality, CommerceCore also handles the concerns a real-wo
 
 | Feature | Description |
 |---|---|
-| 🔐 **User Management** | Secure registration and login with JWT-based authentication |
-| 📦 **Product Management** | Full CRUD operations with server-side pagination |
-| 🛡️ **Security** | Password hashing with bcrypt + JWT token-based authorization |
-| ⚡ **Performance** | Efficient, optimized database queries via `sqlx` and PostgreSQL |
-| 🚦 **Rate Limiting** | Built-in protection against API abuse |
-| 🩹 **Recovery Middleware** | Graceful error handling and centralized failure recovery |
-| 🏗️ **Clean Architecture** | Well-organized layers (Handler → Service → Repository) for long-term maintainability |
+| User Management | User registration, login, and profile retrieval |
+| Authentication | JWT-based authentication |
+| Password Security | Secure password hashing using bcrypt |
+| Product Management | Create, retrieve, update, and delete products |
+| Pagination | Server-side pagination for product listing |
+| Database | PostgreSQL integration using SQLx |
+| Rate Limiting | Middleware to help protect APIs against excessive requests |
+| Recovery Middleware | Centralized panic recovery |
+| CORS | Cross-Origin Resource Sharing middleware |
+| Logging | Centralized HTTP request logging |
+| Database Migrations | Automatic database migrations during application startup |
+| Automated Testing | 25 test cases across Service, Repository, and Handler layers |
+| Containerization | Docker and Docker Compose |
+| CI/CD | GitHub Actions workflow for automated validation and Docker image publishing |
 
 ---
 
 ## 🛠 Technology Stack
 
-- **Language:** Go (Golang)
-- **Database:** PostgreSQL
-- **Router:** `net/http`
+**Core Technologies**
 
-**Key Libraries:**
+- Language: Go (Golang)
+- Database: PostgreSQL
+- HTTP: Go standard library (`net/http`)
+- Database Library: SQLx
+
+**Libraries**
 
 | Library | Purpose |
 |---|---|
-| `sqlx` | Database driver & query handling |
-| `godotenv` | Environment/configuration management |
-| `golang-jwt/jwt` | JWT authentication |
+| `github.com/jmoiron/sqlx` | Database query handling |
+| `github.com/joho/godotenv` | Environment configuration |
+| `github.com/lib/pq` | PostgreSQL driver |
+| `github.com/golang-jwt/jwt` | JWT authentication |
 | `golang.org/x/crypto/bcrypt` | Password hashing |
-| `rubenv/sql-migrate` | Database migrations |
+| `github.com/rubenv/sql-migrate` | Database migrations |
+
+---
+
+## 🏗 Architecture
+
+CommerceCore follows a layered architecture with clearly separated responsibilities.
+
+```text
+                 Client
+                   |
+                   v
+             HTTP Handler
+                   |
+                   v
+                Service
+                   |
+                   v
+               Repository
+                   |
+                   v
+               PostgreSQL
+```
+
+**Handler Layer**
+- Handles incoming HTTP requests.
+- Parses and validates request data.
+- Calls the appropriate service methods.
+- Returns HTTP responses.
+
+**Service Layer**
+- Implements business logic.
+- Coordinates application operations.
+- Communicates with repository interfaces.
+
+**Repository Layer**
+- Handles database operations.
+- Executes SQL queries.
+- Maps database results to domain models.
+
+This separation allows business logic and database operations to be tested independently.
 
 ---
 
 ## 📋 API Endpoints
 
-### 👤 User
+### User Endpoints
 
-| Method | Endpoint | Description | Auth Required |
+| Method | Endpoint | Description | Authentication |
 |---|---|---|---|
-| `POST` | `/users` | Register a new user | No |
-| `POST` | `/users/login` | Log in and receive JWT token | No |
-| `GET` | `/users/{id}` | Get user details | ✅ Yes |
+| POST | `/users` | Register a new user | Not required |
+| POST | `/users/login` | Authenticate and receive JWT | Not required |
+| GET | `/users/{id}` | Retrieve user details | Required |
 
-### 📦 Product
+### Product Endpoints
 
-| Method | Endpoint | Description | Auth Required |
+| Method | Endpoint | Description | Authentication |
 |---|---|---|---|
-| `POST` | `/products` | Create a new product | ✅ Yes |
-| `GET` | `/products` | Get all products (paginated) | No |
-| `GET` | `/products/{id}` | Get a single product | ✅ Yes |
-| `PUT` | `/products/{id}` | Update a product | ✅ Yes |
-| `DELETE` | `/products/{id}` | Delete a product | ✅ Yes |
+| POST | `/products` | Create a product | Required |
+| GET | `/products` | Retrieve paginated products | Not required |
+| GET | `/products/{id}` | Retrieve a product by ID | Required |
+| PUT | `/products/{id}` | Update a product | Required |
+| DELETE | `/products/{id}` | Delete a product | Required |
 
 ---
 
-## ⚙️ Setup & Installation
+## 🧪 Testing
+
+CommerceCore includes unit tests across three application layers.
+
+| Layer | Test Cases | Coverage of Tested Methods |
+|---|---:|---|
+| Product Service | 4 | CreateProduct, GetAllProducts |
+| User Service | 7 | Register, Login, GetByID |
+| Product Repository | 5 | Create, GetByID, GetAll, Update, Delete |
+| User Repository | 6 | Create, GetByID, GetByEmail |
+| Product Handler | 3 | Success, Invalid JSON, Service Error |
+| **Total** | **25** | |
+
+**Testing tools:**
+- Go standard `testing` package
+- `go-sqlmock` for database mocking
+- `net/http/httptest` for HTTP handler testing
+
+Run all tests:
+
+```bash
+go test ./... -v
+```
+
+The current test suite contains 25 passing test cases. Not every package or application method has test coverage yet.
+
+---
+
+## 🐳 Docker & Docker Compose
+
+CommerceCore uses Docker to containerize the application and Docker Compose to run the API and PostgreSQL database together.
+
+**Services:**
+- API: CommerceCore application
+- Database: PostgreSQL 17
+
+**Run the application:**
+
+```bash
+docker compose up --build -d
+```
+
+**Check running containers:**
+
+```bash
+docker compose ps
+```
+
+**View API logs:**
+
+```bash
+docker compose logs api
+```
+
+**Stop the application:**
+
+```bash
+docker compose down
+```
+
+PostgreSQL data is persisted through a Docker volume.
+
+---
+
+## ⚙️ Local Setup
 
 ### Prerequisites
-- Go 1.20+ installed
-- PostgreSQL running locally or remotely
-- `goose` CLI installed for migrations
 
-### Steps
+- Go 1.26.2
+- PostgreSQL
+- Git
 
-**1. Clone the repository**
+### 1. Clone the repository
+
 ```bash
-git clone https://github.com/yourusername/CommerceCore.git
+git clone https://github.com/khairozzaman91/CommerceCore.git
+
 cd CommerceCore
 ```
 
-**2. Install dependencies**
+### 2. Install dependencies
+
 ```bash
-go mod tidy
+go mod download
 ```
 
-**3. Configure environment variables**
+### 3. Configure environment variables
 
-Create a `.env` file in the project root with your database credentials and JWT secret (see `.env.example` if available).
+Create a `.env` file in the project root and configure the database credentials, JWT secret, and HTTP port according to the project's configuration.
 
-**4. Run database migrations**
+**Important:** Never commit `.env` or expose database passwords and JWT secrets.
+
+### 4. Start PostgreSQL
+
+Ensure PostgreSQL is running and the configured database is available.
+
+### 5. Run the application
+
 ```bash
-goose -dir migrations postgres "user=postgres password=yourpassword dbname=ecommerce host=localhost port=5432 sslmode=disable" up
+go run .
 ```
 
-**5. Run the server**
-```bash
-go run main.go
+The application runs database migrations during startup and starts the HTTP server.
+
+The default Docker Compose API address is:
+
+```text
+http://localhost:3000
 ```
 
-The API will be available at `http://localhost:8080` (or your configured port).
+For local execution, use the HTTP port configured in the environment.
 
 ---
 
-## 🏗 Architecture Overview
+## 🔄 CI/CD — GitHub Actions
 
-```
-Client Request
-      ↓
-   Handler Layer   →  Parses requests, validates input, formats responses
-      ↓
-   Service Layer   →  Business logic
-      ↓
- Repository Layer  →  Database queries (PostgreSQL via sqlx)
-```
+CommerceCore uses GitHub Actions to automate build validation, testing, and Docker image publishing.
 
-This separation of concerns keeps each layer independently testable and makes it easy to swap out or extend individual components without affecting the rest of the system.
+**CI workflow runs:**
+1. Checkout source code.
+2. Set up the configured Go version.
+3. Verify Go dependencies.
+4. Check Go formatting.
+5. Run `go vet ./...`.
+6. Execute tests using `go test ./... -v`.
+7. Build the application using `go build -v ./...`.
+
+**CD workflow:**
+
+After a successful CI run on the `main` branch, GitHub Actions builds and pushes the Docker image to Docker Hub.
+
+The workflow publishes:
+- `latest` tag
+- Git commit SHA tag
+
+Docker Hub credentials are configured through GitHub repository secrets.
+
+---
+
+## 📁 Project Structure
+
+```text
+CommerceCore/
+│
+├── cmd/
+├── config/
+├── domain/
+│   ├── product/
+│   └── user/
+├── dto/
+├── infra/
+│   └── db/
+├── migrations/
+├── repository/
+│   ├── product/
+│   └── user/
+├── rest/
+│   ├── handlers/
+│   └── middlewares/
+├── routes/
+├── service/
+│   ├── product/
+│   └── user/
+├── utils/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── .dockerignore
+├── Dockerfile
+├── docker-compose.yml
+├── go.mod
+├── go.sum
+├── main.go
+└── README.md
+```
 
 ---
 
@@ -125,5 +306,8 @@ This project is available for review and demonstration purposes. Please contact 
 ## 👤 Author
 
 **Md. Khairozzaman**
+
 Go Backend Engineer | Dhaka, Bangladesh
-[GitHub](https://github.com/khairozzaman91) | [LinkedIn](https://linkedin.com/in/md-khairozzaman-187048298)
+
+- GitHub: https://github.com/khairozzaman91
+- LinkedIn: https://linkedin.com/in/md-khairozzaman-187048298
