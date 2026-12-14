@@ -310,4 +310,4 @@ This project is available for review and demonstration purposes. Please contact 
 Go Backend Engineer | Dhaka, Bangladesh
 
 - GitHub: https://github.com/khairozzaman91
-- LinkedIn: https://linkedin.com/in/md-khairozzaman-187048298
+- LinkedIn: [https://linkedin.com/in/md-khairozzaman-187048298](https://www.linkedin.com/in/md-khairozzaman)
