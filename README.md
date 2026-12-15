@@ -1,14 +1,14 @@
 # CommerceCore — E-commerce REST API
 
-CommerceCore is a RESTful E-commerce API built with **Go (Golang)** and **PostgreSQL**. It follows a clean layered architecture using the Repository Pattern to separate HTTP handling, business logic, and database operations.
+CommerceCore is a RESTful E-commerce backend application built with **Go (Golang), PostgreSQL, and SQLx**. It follows a **Clean Layered Architecture** and the Repository Pattern to separate HTTP handling, business logic, and database operations.
 
-The project demonstrates practical backend engineering practices, including JWT authentication, password hashing, product management, pagination, middleware, automated testing, Docker containerization, and CI/CD with GitHub Actions.
+The project demonstrates practical backend engineering practices, including JWT authentication, role-based access control (RBAC), password hashing, product management, server-side pagination, middleware, automated testing, Postman API testing, Docker containerization, and CI/CD with GitHub Actions.
 
-The architecture follows a clear separation of responsibilities:
+The application follows a clear separation of responsibilities:
 
 **Handler → Service → Repository → PostgreSQL**
 
-This structure improves maintainability, makes individual layers easier to test, and provides a foundation for extending the application.
+This architecture improves maintainability, testability, and separation of concerns.
 
 ---
 
@@ -18,18 +18,21 @@ This structure improves maintainability, makes individual layers easier to test,
 |---|---|
 | User Management | User registration, login, and profile retrieval |
 | Authentication | JWT-based authentication |
+| Authorization | Role-Based Access Control (RBAC) |
 | Password Security | Secure password hashing using bcrypt |
 | Product Management | Create, retrieve, update, and delete products |
 | Pagination | Server-side pagination for product listing |
 | Database | PostgreSQL integration using SQLx |
-| Rate Limiting | Middleware to help protect APIs against excessive requests |
+| Connection Pooling | Database connection pool management |
+| Rate Limiting | IP-based rate limiting middleware |
 | Recovery Middleware | Centralized panic recovery |
 | CORS | Cross-Origin Resource Sharing middleware |
 | Logging | Centralized HTTP request logging |
-| Database Migrations | Automatic database migrations during application startup |
+| Database Migrations | SQL migrations during application startup |
+| API Testing | Manual endpoint testing using Postman |
 | Automated Testing | 25 test cases across Service, Repository, and Handler layers |
 | Containerization | Docker and Docker Compose |
-| CI/CD | GitHub Actions workflow for automated validation and Docker image publishing |
+| CI/CD | GitHub Actions for automated validation and Docker image publishing |
 
 ---
 
@@ -91,7 +94,7 @@ CommerceCore follows a layered architecture with clearly separated responsibilit
 - Executes SQL queries.
 - Maps database results to domain models.
 
-This separation allows business logic and database operations to be tested independently.
+This separation allows business logic and database operations to be developed and tested independently.
 
 ---
 
@@ -115,13 +118,15 @@ This separation allows business logic and database operations to be tested indep
 | PUT | `/products/{id}` | Update a product | Required |
 | DELETE | `/products/{id}` | Delete a product | Required |
 
+Protected endpoints require a valid JWT access token. Authorization is handled through the application's access-control rules.
+
 ---
 
 ## 🧪 Testing
 
-CommerceCore includes unit tests across three application layers.
+CommerceCore includes **25 automated test cases** across three application layers.
 
-| Layer | Test Cases | Coverage of Tested Methods |
+| Layer | Test Cases | Tested Operations |
 |---|---:|---|
 | Product Service | 4 | CreateProduct, GetAllProducts |
 | User Service | 7 | Register, Login, GetByID |
@@ -130,18 +135,36 @@ CommerceCore includes unit tests across three application layers.
 | Product Handler | 3 | Success, Invalid JSON, Service Error |
 | **Total** | **25** | |
 
-**Testing tools:**
+**Testing Tools**
+
 - Go standard `testing` package
-- `go-sqlmock` for database mocking
+- `go-sqlmock` for mocking database interactions
 - `net/http/httptest` for HTTP handler testing
 
-Run all tests:
+**Run all automated tests:**
 
 ```bash
 go test ./... -v
 ```
 
 The current test suite contains 25 passing test cases. Not every package or application method has test coverage yet.
+
+### Manual API Testing with Postman
+
+API endpoints were also manually tested using Postman to verify HTTP request and response behavior.
+
+Testing activities include:
+
+- User registration and login.
+- JWT authentication for protected endpoints.
+- User profile retrieval.
+- Product creation and retrieval.
+- Product update and deletion.
+- Paginated product listing.
+- Request payloads and HTTP response validation.
+- Error responses for invalid requests.
+
+Postman was used alongside automated Go tests to validate API behavior at the HTTP level.
 
 ---
 
@@ -150,6 +173,7 @@ The current test suite contains 25 passing test cases. Not every package or appl
 CommerceCore uses Docker to containerize the application and Docker Compose to run the API and PostgreSQL database together.
 
 **Services:**
+
 - API: CommerceCore application
 - Database: PostgreSQL 17
 
@@ -233,26 +257,30 @@ For local execution, use the HTTP port configured in the environment.
 
 ## 🔄 CI/CD — GitHub Actions
 
-CommerceCore uses GitHub Actions to automate build validation, testing, and Docker image publishing.
+CommerceCore uses GitHub Actions to automate code validation, testing, build verification, and Docker image publishing.
 
-**CI workflow runs:**
-1. Checkout source code.
-2. Set up the configured Go version.
-3. Verify Go dependencies.
-4. Check Go formatting.
-5. Run `go vet ./...`.
-6. Execute tests using `go test ./... -v`.
-7. Build the application using `go build -v ./...`.
+### CI Workflow
 
-**CD workflow:**
+The CI pipeline performs the following steps:
 
-After a successful CI run on the `main` branch, GitHub Actions builds and pushes the Docker image to Docker Hub.
+1. Checks out the source code.
+2. Sets up the configured Go version.
+3. Verifies Go dependencies.
+4. Checks Go formatting using `gofmt`.
+5. Runs static analysis using `go vet ./...`.
+6. Executes automated tests using `go test ./... -v`.
+7. Builds the application using `go build ./...`.
 
-The workflow publishes:
-- `latest` tag
-- Git commit SHA tag
+### CD — Docker Image Publishing
 
-Docker Hub credentials are configured through GitHub repository secrets.
+After a successful CI run on the `main` branch, GitHub Actions builds and publishes the Docker image to Docker Hub.
+
+Published image tags include:
+
+- `latest`
+- Git commit SHA
+
+Docker Hub credentials are securely configured through GitHub repository secrets.
 
 ---
 
@@ -307,7 +335,7 @@ This project is available for review and demonstration purposes. Please contact 
 
 **Md. Khairozzaman**
 
-Go Backend Engineer | Dhaka, Bangladesh
+Go Backend Developer | Dhaka, Bangladesh
 
 - GitHub: https://github.com/khairozzaman91
-- LinkedIn: [https://linkedin.com/in/md-khairozzaman-187048298](https://www.linkedin.com/in/md-khairozzaman)
+- LinkedIn: https://www.linkedin.com/in/md-khairozzaman
